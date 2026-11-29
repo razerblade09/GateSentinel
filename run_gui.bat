@@ -10,14 +10,14 @@ call .venv\Scripts\activate.bat
 echo.
 echo TIP: Close any apps using your camera first (Teams, Zoom, browser tabs)
 echo Camera: External USB (index 0)
-echo Mode: SINGLE-STAGE - plate detector runs on full frame
-echo       (no vehicle needed - point camera at any plate image)
+echo Mode: TWO-STAGE - detects car/vehicle first, then reads plate inside it
+echo       (point camera at a real vehicle with a visible license plate)
 echo.
 echo Controls in the video window:
 echo   Q / Esc  = Quit
-echo   M        = Toggle single-stage / two-stage mode
+echo   M        = Toggle two-stage / single-stage mode (single-stage = no car needed)
 echo   S        = Save snapshot
 echo   P        = Pause
 echo.
-python scripts\demo_live.py --source 0 --single-stage
+python scripts\demo_live.py --source 0
 pause
