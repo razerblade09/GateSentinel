@@ -337,7 +337,11 @@ def run(source: str, conf: float = 0.35, plate_conf: float = 0.25,
     h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     logger.info("Camera open — %dx%d", w, h)
 
-    win = "GateSentinel — Live Demo  (Q to quit)"
+    # Destroy any stray windows OpenCV may have created during camera/model init
+    # (DirectShow backend on Windows sometimes spawns an empty preview window)
+    cv2.destroyAllWindows()
+
+    win = "GateSentinel ALPR - Live Demo  (Q to quit)"
     cv2.namedWindow(win, cv2.WINDOW_NORMAL)
     cv2.resizeWindow(win, min(w, 1280), min(h, 720))
 
