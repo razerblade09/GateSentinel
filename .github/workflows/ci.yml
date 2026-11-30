@@ -34,7 +34,7 @@ jobs:
           cache: pip
 
       - name: Install lint dependencies
-        run: pip install ruff mypy pydantic pyyaml sqlalchemy
+        run: pip install "ruff==0.16.0" mypy pydantic pyyaml sqlalchemy
 
       - name: Ruff — format & lint
         run: |

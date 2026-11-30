@@ -1,0 +1,11 @@
+# Force LF line endings in the repo for all text files
+# This ensures ruff format produces the same output on Windows and Linux CI
+* text=auto eol=lf
+
+# Binaries — no line ending conversion
+*.pt binary
+*.onnx binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.zip binary
