@@ -21,7 +21,7 @@ on:
 
 jobs:
   lint:
-    name: Lint & type-check
+    name: Lint and type-check
     runs-on: ubuntu-latest
 
     steps:
@@ -36,12 +36,16 @@ jobs:
       - name: Install lint dependencies
         run: pip install "ruff==0.16.0" mypy pydantic pyyaml sqlalchemy
 
-      - name: Ruff — format & lint
-        run: |
-          ruff format --check src/ tests/ scripts/
-          ruff check src/ tests/ scripts/
+      - name: Show ruff version
+        run: ruff --version
 
-      - name: Mypy — type check
+      - name: Ruff format check
+        run: ruff format --check src/ tests/ scripts/
+
+      - name: Ruff lint check
+        run: ruff check src/ tests/ scripts/
+
+      - name: Mypy type check
         run: mypy src/alpr --ignore-missing-imports
 
   test:
@@ -66,12 +70,10 @@ jobs:
         run: |
           pip install --upgrade pip
           pip install -e ".[dev]"
-          # Install pytesseract for OCR tests (binary not needed in CI — tests use fakes)
           pip install pytesseract
 
       - name: Run tests
         env:
-          # Suppress Ultralytics telemetry and auto-download in CI
           ULTRALYTICS_SETTINGS: '{"datasets_dir": "/tmp", "runs_dir": "/tmp/runs", "sync": false}'
         run: pytest --tb=short -q --ignore=tests/test_export.py --ignore=tests/test_deploy.py
 
