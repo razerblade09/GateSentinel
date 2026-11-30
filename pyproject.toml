@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gatesentinel"
 version = "0.1.0"
-description = "GateSentinel — Automatic license plate recognition for gate access control"
+description = "GateSentinel â€” Automatic license plate recognition for gate access control"
 requires-python = ">=3.10"
 
 # Floors only, no invented ceilings. The failure that stops the previous version
@@ -55,10 +55,10 @@ target-version = "py310"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 ignore = [
-    "E501",    # Line too long — HTML templates and long docstring URLs are acceptable
-    "RUF002",  # Ambiguous × in docstrings — used intentionally for math notation
-    "RUF003",  # Ambiguous × in comments — used intentionally for math notation
-    "B017",    # pytest.raises(Exception) — acceptable for Pydantic validation tests
+    "E501",    # Line too long â€” HTML templates and long docstring URLs are acceptable
+    "RUF002",  # Ambiguous Ã— in docstrings â€” used intentionally for math notation
+    "RUF003",  # Ambiguous Ã— in comments â€” used intentionally for math notation
+    "B017",    # pytest.raises(Exception) â€” acceptable for Pydantic validation tests
 ]
 
 [tool.ruff.lint.per-file-ignores]

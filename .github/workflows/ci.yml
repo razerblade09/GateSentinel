@@ -43,7 +43,7 @@ jobs:
         run: ruff format --check src/ tests/ scripts/
 
       - name: Ruff lint check
-        run: ruff check src/ tests/ scripts/
+        run: ruff check src/ tests/ scripts/ --output-format=github
 
       - name: Mypy type check
         run: mypy src/alpr --ignore-missing-imports
