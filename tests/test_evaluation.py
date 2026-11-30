@@ -25,7 +25,6 @@ from alpr.evaluation.ocr import (
     ocr_metrics,
 )
 
-
 # ===========================================================================
 # Detection — IoU
 # ===========================================================================
@@ -115,9 +114,7 @@ class TestMatchPredictions:
     def test_duplicate_prediction_only_one_tp(self) -> None:
         """Two predictions on the same gt: the higher-confidence one wins."""
         gt = Box(0, 0, 10, 10)
-        result = match_predictions(
-            self._sample([(gt, 0.9), (gt, 0.5)], [gt])
-        )
+        result = match_predictions(self._sample([(gt, 0.9), (gt, 0.5)], [gt]))
         assert result.tp == 1
         assert result.fp == 1
         assert result.fn == 0
@@ -154,9 +151,7 @@ class TestMatchPredictions:
 class TestAveragePrecision:
     def test_perfect_detector(self) -> None:
         box = Box(0, 0, 10, 10)
-        samples = [
-            DetectionSample(str(i), [(box, 0.9)], [box]) for i in range(10)
-        ]
+        samples = [DetectionSample(str(i), [(box, 0.9)], [box]) for i in range(10)]
         ap = average_precision(samples)
         assert ap == pytest.approx(1.0, abs=1e-6)
 
@@ -204,9 +199,9 @@ class TestDetectionMetrics:
         box = Box(0, 0, 10, 10)
         far = Box(100, 100, 110, 110)
         samples = [
-            DetectionSample("a", [(box, 0.9)], [box]),       # 1 TP
-            DetectionSample("b", [(far, 0.9)], [box]),       # 1 FP, 1 FN
-            DetectionSample("c", [], [box]),                  # 1 FN
+            DetectionSample("a", [(box, 0.9)], [box]),  # 1 TP
+            DetectionSample("b", [(far, 0.9)], [box]),  # 1 FP, 1 FN
+            DetectionSample("c", [], [box]),  # 1 FN
         ]
         m = detection_metrics(samples)
         assert m.tp == 1
@@ -231,7 +226,9 @@ class TestCharacterErrorRate:
 
     def test_one_substitution(self) -> None:
         # edit distance = 1, len = 7 → CER = 1/7 ≈ 0.1429
-        assert character_error_rate("ABC0234", "ABC1234") == pytest.approx(1 / 7, abs=1e-4)
+        assert character_error_rate("ABC0234", "ABC1234") == pytest.approx(
+            1 / 7, abs=1e-4
+        )
 
     def test_one_deletion(self) -> None:
         # "ABC123" vs "ABC1234": edit distance = 1, len = 7
@@ -247,8 +244,8 @@ class TestCharacterErrorRate:
 
     def test_symmetry_not_assumed(self) -> None:
         # CER is not symmetric: len(gt) is the denominator.
-        cer_ab = character_error_rate("A", "AB")   # dist=1, len=2 → 0.5
-        cer_ba = character_error_rate("AB", "A")   # dist=1, len=1 → 1.0
+        cer_ab = character_error_rate("A", "AB")  # dist=1, len=2 → 0.5
+        cer_ba = character_error_rate("AB", "A")  # dist=1, len=1 → 1.0
         assert cer_ab == pytest.approx(0.5)
         assert cer_ba == pytest.approx(1.0)
 
@@ -329,9 +326,7 @@ class TestOcrMetrics:
         assert m.n_samples == 0
         assert m.mean_cer == 0.0
 
-    def test_format_match_rate_ignores_invalid(
-        self, formats: PlateFormatConfig
-    ) -> None:
+    def test_format_match_rate_ignores_invalid(self, formats: PlateFormatConfig) -> None:
         # "GARBAGE" is not a plate format; "ABC1234" is.
         samples = [
             OCRSample("a", "GARBAGE", "ABC1234"),

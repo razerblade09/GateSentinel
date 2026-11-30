@@ -16,27 +16,19 @@ Coverage targets:
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock
-
 import numpy as np
 import pytest
 
 from alpr.config.schema import (
     AppConfig,
-    PlateDetectorConfig,
-    TrackingConfig,
-    VehicleDetectorConfig,
+    DatabaseConfig,
 )
 from alpr.database import Repository, build_engine, clear_engine_cache
-from alpr.database.session import build_engine as _build_engine
-from alpr.config.schema import DatabaseConfig
 from alpr.detection.types import Detection
-from alpr.ocr.types import PlateRead as OcrPlateRead, TextLine
+from alpr.ocr.types import PlateRead as OcrPlateRead
 from alpr.pipeline.capture import _is_file_source
 from alpr.pipeline.pipeline import Pipeline
-from alpr.pipeline.types import FrameResult, GateDecision
-from alpr.tracking.tracker import TrackVoter, VoteResult
-
+from alpr.tracking.tracker import TrackVoter
 
 # ---------------------------------------------------------------------------
 # Shared fakes
@@ -44,8 +36,9 @@ from alpr.tracking.tracker import TrackVoter, VoteResult
 
 
 def _det(x1=10, y1=10, x2=100, y2=80, conf=0.9, cls=2, track_id=None):
-    return Detection(x1=x1, y1=y1, x2=x2, y2=y2,
-                     confidence=conf, class_id=cls, track_id=track_id)
+    return Detection(
+        x1=x1, y1=y1, x2=x2, y2=y2, confidence=conf, class_id=cls, track_id=track_id
+    )
 
 
 def _ocr(text="ABC1234", valid=True, conf=0.9):
@@ -222,7 +215,7 @@ class TestSingleStageMode:
     def test_uses_detector_not_tracker(self) -> None:
         """When tracking=False the pipeline uses detect(), not track()."""
         p = _make_pipeline(
-            vehicle_dets=[_det()],   # no track_id
+            vehicle_dets=[_det()],  # no track_id
             plate_dets=[],
             tracking_enabled=False,
         )
@@ -297,12 +290,12 @@ class TestGateDecision:
         """A track with no valid reads produces an empty plate → always DENY."""
         p = _make_pipeline(
             vehicle_dets=[_det(track_id=1)],
-            plate_dets=[],           # no plates found → no reads → empty vote
+            plate_dets=[],  # no plates found → no reads → empty vote
             allow_list={"ABC1234"},
             min_reads=3,
             max_reads=5,
         )
-        import time
+
         # Simulate timeout by patching TrackingConfig's track_timeout_s.
         # Easier: access the internal voter and check its state directly.
         for _ in range(5):

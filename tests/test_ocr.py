@@ -220,7 +220,10 @@ def test_correct_is_deterministic(formats: PlateFormatConfig) -> None:
 
 
 def test_end_to_end_read(ocr_config: OCRConfig, formats: PlateFormatConfig) -> None:
-    lines = [TextLine("ABC", 0.95, box=(5, 5, 60, 35)), TextLine("1234", 0.9, box=(65, 5, 130, 35))]
+    lines = [
+        TextLine("ABC", 0.95, box=(5, 5, 60, 35)),
+        TextLine("1234", 0.9, box=(65, 5, 130, 35)),
+    ]
     read = make_recognizer(lines, ocr_config, formats).read(CROP)
 
     assert read.is_valid
@@ -290,9 +293,7 @@ def test_engine_failure_is_contained(
     assert read.confidence == 0.0
 
 
-def test_empty_crop_is_handled(
-    ocr_config: OCRConfig, formats: PlateFormatConfig
-) -> None:
+def test_empty_crop_is_handled(ocr_config: OCRConfig, formats: PlateFormatConfig) -> None:
     read = make_recognizer([], ocr_config, formats).read(np.zeros((0, 0, 3), np.uint8))
     assert not read.is_valid
 

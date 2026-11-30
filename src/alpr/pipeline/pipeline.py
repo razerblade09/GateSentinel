@@ -26,8 +26,6 @@ from a file or a database table itself -- the caller manages that lifecycle.
 
 from __future__ import annotations
 
-import datetime
-
 import numpy as np
 
 from alpr.config.schema import AppConfig
@@ -145,9 +143,7 @@ class Pipeline:
         for vote in self._voter.flush_expired():
             decision = self._make_decision(vote)
             result.gate_decisions.append(decision)
-            logger.info(
-                "frame %d: %s", frame_index, decision
-            )
+            logger.info("frame %d: %s", frame_index, decision)
 
         return result
 
@@ -165,9 +161,13 @@ class Pipeline:
         """Crop vehicle, run plate detector, run OCR on each plate."""
         # Pad and crop the vehicle region.
         px1, py1, px2, py2 = pad_box(
-            vehicle.x1, vehicle.y1, vehicle.x2, vehicle.y2,
+            vehicle.x1,
+            vehicle.y1,
+            vehicle.x2,
+            vehicle.y2,
             self._cfg.vehicle_detector.box_padding,
-            frame_w, frame_h,
+            frame_w,
+            frame_h,
         )
         vehicle_crop = crop(frame, px1, py1, px2, py2)
         if vehicle_crop.size == 0:
@@ -182,9 +182,12 @@ class Pipeline:
 
             # Crop the plate region from the original frame.
             cx1, cy1, cx2, cy2 = clamp_box(
-                plate_in_frame.x1, plate_in_frame.y1,
-                plate_in_frame.x2, plate_in_frame.y2,
-                frame_w, frame_h,
+                plate_in_frame.x1,
+                plate_in_frame.y1,
+                plate_in_frame.x2,
+                plate_in_frame.y2,
+                frame_w,
+                frame_h,
             )
             plate_crop = crop(frame, cx1, cy1, cx2, cy2)
             if plate_crop.size == 0:
@@ -196,11 +199,13 @@ class Pipeline:
             if vehicle.track_id is not None:
                 self._record_read(vehicle.track_id, ocr_read)
 
-            plates.append(PlateInFrame(
-                plate_box=plate_in_frame,
-                ocr_read=ocr_read,
-                vehicle_detection=vehicle,
-            ))
+            plates.append(
+                PlateInFrame(
+                    plate_box=plate_in_frame,
+                    ocr_read=ocr_read,
+                    vehicle_detection=vehicle,
+                )
+            )
 
         return plates
 

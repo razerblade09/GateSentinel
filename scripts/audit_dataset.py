@@ -17,10 +17,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from alpr.config import load_config  # noqa: E402
-from alpr.data.audit import audit_dataset, format_audit  # noqa: E402
-from alpr.data.discovery import DatasetError  # noqa: E402
-from alpr.utils import configure_logging  # noqa: E402
+from alpr.config import load_config
+from alpr.data.audit import audit_dataset, format_audit
+from alpr.data.discovery import DatasetError
+from alpr.utils import configure_logging
 
 
 def main() -> int:
@@ -52,8 +52,7 @@ def main() -> int:
         payload = dataclasses.asdict(audit)
         payload["root"] = str(payload["root"])
         payload["issues"] = {
-            key: [str(v) for v in value]
-            for key, value in payload["issues"].items()
+            key: [str(v) for v in value] for key, value in payload["issues"].items()
         }
         payload["duplication_factor"] = audit.duplication_factor
         print(json.dumps(payload, indent=2, default=str))

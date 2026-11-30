@@ -102,7 +102,7 @@ def _export_direct(
     )
 
     try:
-        from ultralytics import YOLO  # noqa: PLC0415
+        from ultralytics import YOLO
 
         model = YOLO(str(weights))
         exported = model.export(
@@ -113,7 +113,7 @@ def _export_direct(
         # Ultralytics returns the IR directory path as a string.
         output_path = Path(exported) if exported else _default_ir_dir(weights)
 
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("OpenVINO direct export failed: %s", exc)
         return ExportResult.failure(
             weights,
@@ -153,8 +153,8 @@ def _convert_from_onnx(
 
     try:
         # ``openvino`` is an optional dependency; import lazily.
-        from openvino.tools.ovc import convert_model  # noqa: PLC0415
-        from openvino import save_model  # noqa: PLC0415
+        from openvino import save_model
+        from openvino.tools.ovc import convert_model
 
         compress_fp16 = half
         ov_model = convert_model(str(onnx_path), compress_to_fp16=compress_fp16)
@@ -168,7 +168,7 @@ def _convert_from_onnx(
             "openvino package not installed; run: pip install openvino",
             time.perf_counter() - t0,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("ovc conversion failed: %s", exc)
         return ExportResult.failure(
             source_pt,
@@ -179,9 +179,7 @@ def _convert_from_onnx(
 
     duration = time.perf_counter() - t0
     logger.info("ovc conversion complete in %.1fs → %s", duration, output_dir)
-    return ExportResult.success(
-        source_pt, ExportFormat.OPENVINO, output_dir, duration
-    )
+    return ExportResult.success(source_pt, ExportFormat.OPENVINO, output_dir, duration)
 
 
 def _default_ir_dir(weights: Path) -> Path:

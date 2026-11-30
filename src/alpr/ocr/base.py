@@ -49,7 +49,7 @@ class OCREngine(ABC):
             do not raise for an unreadable image.
         """
 
-    def warmup(self) -> None:
+    def warmup(self) -> None:  # noqa: B027
         """Optionally run a throwaway inference to pay initialisation cost.
 
         Worth calling at startup: the first inference of most engines is an

@@ -120,7 +120,7 @@ class TestDeployConfig:
 
     def test_merges_with_schema(self, deploy_yaml_text: str) -> None:
         """Deploy config must survive the full loader → schema validation path."""
-        from alpr.config.loader import load_config  # noqa: PLC0415
+        from alpr.config.loader import load_config
 
         cfg = load_config(profile="deploy")
         # Spot-check a few deploy-specific values.
@@ -180,7 +180,9 @@ class TestDockerfile:
 
     def test_multi_stage_build(self, dockerfile_text: str) -> None:
         # Two FROM lines = two stages.
-        from_lines = [l for l in dockerfile_text.splitlines() if l.startswith("FROM")]
+        from_lines = [
+            line for line in dockerfile_text.splitlines() if line.startswith("FROM")
+        ]
         assert len(from_lines) >= 2, "Dockerfile should use a multi-stage build"
 
     def test_non_root_user(self, dockerfile_text: str) -> None:
@@ -286,12 +288,14 @@ class TestInstallScript:
 
 class TestSetupLogging:
     def test_importable(self) -> None:
-        from alpr.utils.logging import setup_logging  # noqa: PLC0415
+        from alpr.utils.logging import setup_logging
+
         assert callable(setup_logging)
 
     def test_accepts_level_string(self) -> None:
-        import logging  # noqa: PLC0415
-        from alpr.utils.logging import setup_logging  # noqa: PLC0415
+        import logging
+
+        from alpr.utils.logging import setup_logging
 
         # Reset root logger handlers so the test is idempotent.
         root = logging.getLogger()
@@ -306,8 +310,9 @@ class TestSetupLogging:
             root.level = original_level
 
     def test_does_not_duplicate_handlers(self) -> None:
-        import logging  # noqa: PLC0415
-        from alpr.utils.logging import setup_logging  # noqa: PLC0415
+        import logging
+
+        from alpr.utils.logging import setup_logging
 
         root = logging.getLogger()
         original_handlers = root.handlers[:]

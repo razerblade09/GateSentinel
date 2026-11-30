@@ -36,7 +36,6 @@ from pathlib import Path
 from alpr.config.schema import PlateFormatConfig
 from alpr.evaluation.ocr import OCRSample, OCRSummary, ocr_metrics
 
-
 # ---------------------------------------------------------------------------
 # Loading helpers
 # ---------------------------------------------------------------------------
@@ -85,8 +84,7 @@ def _load_dir(pred_dir: Path, gt_dir: Path, engine: str) -> list[OCRSample]:
         )
     if only_gt:
         print(
-            f"WARNING: {len(only_gt)} ground-truth file(s) have no prediction; "
-            "skipped.",
+            f"WARNING: {len(only_gt)} ground-truth file(s) have no prediction; skipped.",
             file=sys.stderr,
         )
 
@@ -100,7 +98,9 @@ def _load_dir(pred_dir: Path, gt_dir: Path, engine: str) -> list[OCRSample]:
                 file=sys.stderr,
             )
             continue
-        samples.append(OCRSample(image_id=stem, prediction=pred, ground_truth=gt, engine=engine))
+        samples.append(
+            OCRSample(image_id=stem, prediction=pred, ground_truth=gt, engine=engine)
+        )
     return samples
 
 
@@ -110,18 +110,21 @@ def _load_dir(pred_dir: Path, gt_dir: Path, engine: str) -> list[OCRSample]:
 
 
 def _print_summary(summary: OCRSummary, label: str = "Overall") -> None:
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f" {label}")
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
     print(f"  Samples:          {summary.n_samples}")
-    print(f"  Reads (non-empty):{summary.n_reads}  "
-          f"({summary.read_rate:.1%})")
+    print(f"  Reads (non-empty):{summary.n_reads}  ({summary.read_rate:.1%})")
     print(f"  Mean CER:         {summary.mean_cer:.4f}")
-    print(f"  Exact match:      {summary.exact_match_rate:.4f}  "
-          f"({summary.exact_match_rate:.1%})")
+    print(
+        f"  Exact match:      {summary.exact_match_rate:.4f}  "
+        f"({summary.exact_match_rate:.1%})"
+    )
     if summary.format_match_rate is not None:
-        print(f"  Format match:     {summary.format_match_rate:.4f}  "
-              f"({summary.format_match_rate:.1%})")
+        print(
+            f"  Format match:     {summary.format_match_rate:.4f}  "
+            f"({summary.format_match_rate:.1%})"
+        )
 
 
 def _summary_to_dict(s: OCRSummary) -> dict:  # type: ignore[type-arg]

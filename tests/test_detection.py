@@ -10,7 +10,7 @@ The vote aggregator is entirely model-free and is tested exhaustively here.
 from __future__ import annotations
 
 import time
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import numpy as np
 import pytest
@@ -19,10 +19,9 @@ from alpr.config.schema import PlateDetectorConfig, TrackingConfig, VehicleDetec
 from alpr.detection.plate import PlateDetector
 from alpr.detection.types import Detection
 from alpr.detection.vehicle import VehicleDetector
-from alpr.ocr.types import PlateRead, TextLine
+from alpr.ocr.types import PlateRead
 from alpr.preprocessing.geometry import clamp_box, crop, offset_box, pad_box
 from alpr.tracking.tracker import TrackVoter, VoteResult
-
 
 # ===========================================================================
 # Preprocessing — geometry
@@ -34,12 +33,12 @@ class TestClampBox:
         assert clamp_box(10, 20, 50, 80, 100, 100) == (10, 20, 50, 80)
 
     def test_clips_negative(self) -> None:
-        x1, y1, x2, y2 = clamp_box(-5, -10, 60, 70, 100, 100)
+        x1, y1, _x2, _y2 = clamp_box(-5, -10, 60, 70, 100, 100)
         assert x1 == 0
         assert y1 == 0
 
     def test_clips_beyond_image(self) -> None:
-        x1, y1, x2, y2 = clamp_box(10, 10, 200, 300, 100, 100)
+        _x1, _y1, x2, y2 = clamp_box(10, 10, 200, 300, 100, 100)
         assert x2 == 100
         assert y2 == 100
 
@@ -137,7 +136,9 @@ class TestDetectionType:
 # ===========================================================================
 
 
-def _make_fake_yolo_result(boxes_data: list[tuple[float, float, float, float, float, int]]):
+def _make_fake_yolo_result(
+    boxes_data: list[tuple[float, float, float, float, float, int]],
+):
     """Build a fake Ultralytics result object."""
     result = MagicMock()
     if not boxes_data:
@@ -157,7 +158,7 @@ def _make_fake_yolo_result(boxes_data: list[tuple[float, float, float, float, fl
     boxes.conf = torch.tensor(conf_list, dtype=torch.float32)
     boxes.cls = torch.tensor(cls_list, dtype=torch.float32)
     boxes.id = None
-    boxes.__len__ = lambda self: n  # noqa: ARG005
+    boxes.__len__ = lambda self: n
 
     result.boxes = boxes
     return result
@@ -183,10 +184,12 @@ class TestVehicleDetector:
         assert detections[0].class_id == 2
 
     def test_sorted_by_confidence(self) -> None:
-        detector, _ = self._detector([
-            (0, 0, 10, 10, 0.5, 2),
-            (20, 20, 40, 40, 0.9, 2),
-        ])
+        detector, _ = self._detector(
+            [
+                (0, 0, 10, 10, 0.5, 2),
+                (20, 20, 40, 40, 0.9, 2),
+            ]
+        )
         frame = np.zeros((100, 100, 3), dtype=np.uint8)
         dets = detector.detect(frame)
         assert dets[0].confidence > dets[1].confidence
@@ -228,11 +231,13 @@ class TestPlateDetector:
 
     def test_caps_at_max_plates(self) -> None:
         # Three plates returned by model, but max is 2.
-        detector, _ = self._detector([
-            (0, 0, 10, 10, 0.9, 0),
-            (20, 0, 30, 10, 0.8, 0),
-            (40, 0, 50, 10, 0.7, 0),
-        ])
+        detector, _ = self._detector(
+            [
+                (0, 0, 10, 10, 0.9, 0),
+                (20, 0, 30, 10, 0.8, 0),
+                (40, 0, 50, 10, 0.7, 0),
+            ]
+        )
         crop_img = np.zeros((60, 100, 3), dtype=np.uint8)
         assert len(detector.detect(crop_img)) == 2
 
@@ -370,8 +375,12 @@ class TestTrackVoter:
 
     def test_vote_result_str(self) -> None:
         r = VoteResult(
-            track_id=7, text="ABC1234", confidence=0.88,
-            n_reads=5, n_valid_reads=4, format_name="car",
+            track_id=7,
+            text="ABC1234",
+            confidence=0.88,
+            n_reads=5,
+            n_valid_reads=4,
+            format_name="car",
         )
         assert "ABC1234" in str(r)
         assert "7" in str(r)

@@ -50,7 +50,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 import cv2
 import numpy as np
 
-from alpr.utils.logging import setup_logging, get_logger
+from alpr.utils.logging import get_logger, setup_logging
 
 setup_logging("INFO")
 logger = get_logger("live_demo")
@@ -58,19 +58,19 @@ logger = get_logger("live_demo")
 # ---------------------------------------------------------------------------
 # Config
 # ---------------------------------------------------------------------------
-VEHICLE_CLASSES   = {2: "car", 3: "motorcycle", 5: "bus", 7: "truck"}
-COLOR_VEHICLE     = (57, 255, 20)      # neon green
-COLOR_PLATE       = (0, 140, 255)      # orange
-COLOR_TEXT_BG     = (20, 20, 20)      # dark gray pill
-COLOR_TEXT_FG     = (0, 255, 255)      # bright yellow text
-COLOR_HUD         = (0, 220, 255)      # yellow
-COLOR_STATUS_OK   = (57, 255, 20)
+VEHICLE_CLASSES = {2: "car", 3: "motorcycle", 5: "bus", 7: "truck"}
+COLOR_VEHICLE = (57, 255, 20)  # neon green
+COLOR_PLATE = (0, 140, 255)  # orange
+COLOR_TEXT_BG = (20, 20, 20)  # dark gray pill
+COLOR_TEXT_FG = (0, 255, 255)  # bright yellow text
+COLOR_HUD = (0, 220, 255)  # yellow
+COLOR_STATUS_OK = (57, 255, 20)
 COLOR_STATUS_WARN = (0, 140, 255)
-FONT              = cv2.FONT_HERSHEY_SIMPLEX
-DETECT_EVERY_N    = 3                  # run detector every N frames (perf)
-FPS_WINDOW        = 30                 # frames to average FPS over
-OCR_REFRESH_N     = 10                 # re-read known plates every N frames
-MAX_RECENT        = 6                  # plate reads to show in HUD log
+FONT = cv2.FONT_HERSHEY_SIMPLEX
+DETECT_EVERY_N = 3  # run detector every N frames (perf)
+FPS_WINDOW = 30  # frames to average FPS over
+OCR_REFRESH_N = 10  # re-read known plates every N frames
+MAX_RECENT = 6  # plate reads to show in HUD log
 
 TESS_BINARY = Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe")
 
@@ -79,10 +79,12 @@ TESS_BINARY = Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe")
 # OCR helpers
 # ---------------------------------------------------------------------------
 
+
 def _init_ocr() -> object | None:
     """Return a configured pytesseract module or None if unavailable."""
     try:
         import pytesseract
+
         if TESS_BINARY.is_file():
             pytesseract.pytesseract.tesseract_cmd = str(TESS_BINARY)
         # Warm-up inference
@@ -106,8 +108,7 @@ def _preprocess_plate(crop: np.ndarray) -> np.ndarray:
     # Upscale to standard height (~130px) for consistent character stroke width
     target_h = 130
     scale = max(1.0, target_h / h)
-    up = cv2.resize(crop, (int(w * scale), int(h * scale)),
-                    interpolation=cv2.INTER_CUBIC)
+    up = cv2.resize(crop, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_CUBIC)
 
     gray = cv2.cvtColor(up, cv2.COLOR_BGR2GRAY)
 
@@ -187,17 +188,19 @@ def _match_previous_text(box: tuple[int, int, int, int], prev_plates: list[dict]
 # Drawing helpers
 # ---------------------------------------------------------------------------
 
-def draw_box(img: np.ndarray, x1: int, y1: int, x2: int, y2: int,
-             label: str, color: tuple) -> None:
+
+def draw_box(
+    img: np.ndarray, x1: int, y1: int, x2: int, y2: int, label: str, color: tuple
+) -> None:
     cv2.rectangle(img, (x1, y1), (x2, y2), color, 2)
     (tw, th), _ = cv2.getTextSize(label, FONT, 0.52, 1)
     cv2.rectangle(img, (x1, y1 - th - 6), (x1 + tw + 6, y1), color, -1)
-    cv2.putText(img, label, (x1 + 3, y1 - 4), FONT, 0.52,
-                (10, 10, 10), 1, cv2.LINE_AA)
+    cv2.putText(img, label, (x1 + 3, y1 - 4), FONT, 0.52, (10, 10, 10), 1, cv2.LINE_AA)
 
 
-def draw_plate_badge(img: np.ndarray, x1: int, y1: int, x2: int, y2: int,
-                     text: str) -> None:
+def draw_plate_badge(
+    img: np.ndarray, x1: int, y1: int, x2: int, y2: int, text: str
+) -> None:
     """Draw a high-contrast pill showing the plate's recognised text."""
     if not text:
         return
@@ -211,11 +214,7 @@ def draw_plate_badge(img: np.ndarray, x1: int, y1: int, x2: int, y2: int,
     tx = x1 + max(0, ((x2 - x1) - tw) // 2)
     tx = min(tx, w - tw - 6)
     tx = max(4, tx)
-
-    if y2 + th + 14 < h:
-        ty = y2 + th + 10
-    else:
-        ty = max(th + 6, y1 - 10)
+    ty = y2 + th + 10 if y2 + th + 14 < h else max(th + 6, y1 - 10)
 
     pad_x = 6
     pad_y = 4
@@ -227,14 +226,21 @@ def draw_plate_badge(img: np.ndarray, x1: int, y1: int, x2: int, y2: int,
 
     cv2.rectangle(img, (bx1, by1), (bx2, by2), COLOR_TEXT_BG, -1)
     cv2.rectangle(img, (bx1, by1), (bx2, by2), (255, 255, 255), 1)
-    cv2.putText(img, display, (tx, ty), FONT, fs,
-                COLOR_TEXT_FG, thick, cv2.LINE_AA)
+    cv2.putText(img, display, (tx, ty), FONT, fs, COLOR_TEXT_FG, thick, cv2.LINE_AA)
 
 
-def draw_hud(img: np.ndarray, fps: float, detect_ms: float, ocr_ms: float,
-             n_vehicles: int, n_plates: int, paused: bool,
-             single_stage: bool = False, auto_fallback: bool = False,
-             recent_reads: list[str] | None = None) -> None:
+def draw_hud(
+    img: np.ndarray,
+    fps: float,
+    detect_ms: float,
+    ocr_ms: float,
+    n_vehicles: int,
+    n_plates: int,
+    paused: bool,
+    single_stage: bool = False,
+    auto_fallback: bool = False,
+    recent_reads: list[str] | None = None,
+) -> None:
     h, w = img.shape[:2]
 
     # Semi-transparent top banner (two lines)
@@ -244,10 +250,17 @@ def draw_hud(img: np.ndarray, fps: float, detect_ms: float, ocr_ms: float,
 
     pause_tag = "  [PAUSED]" if paused else ""
     ocr_tag = f"  |  OCR {ocr_ms:.0f}ms" if ocr_ms > 0 else ""
-    cv2.putText(img,
+    cv2.putText(
+        img,
         f"GateSentinel  |  {fps:.1f} FPS  |  detect {detect_ms:.0f}ms{ocr_tag}"
         f"  |  vehicles {n_vehicles}  plates {n_plates}{pause_tag}",
-        (8, 22), FONT, 0.52, COLOR_HUD, 1, cv2.LINE_AA)
+        (8, 22),
+        FONT,
+        0.52,
+        COLOR_HUD,
+        1,
+        cv2.LINE_AA,
+    )
 
     if single_stage:
         mode_text = "Mode: SINGLE-STAGE — plate detector on full frame  [M=toggle]"
@@ -270,13 +283,23 @@ def draw_hud(img: np.ndarray, fps: float, detect_ms: float, ocr_ms: float,
         status = "Plate detector: READY  |  OCR: Tesseract"
         color = COLOR_STATUS_OK
     else:
-        status = ("Plate detector: NOT TRAINED  "
-                  "( run notebooks/train_plate_detector.ipynb on Kaggle )")
+        status = (
+            "Plate detector: NOT TRAINED  "
+            "( run notebooks/train_plate_detector.ipynb on Kaggle )"
+        )
         color = COLOR_STATUS_WARN
 
     cv2.putText(img, status, (8, h - 10), FONT, 0.45, color, 1, cv2.LINE_AA)
-    cv2.putText(img, "Q/Esc=quit  S=snapshot  P=pause  M=mode",
-                (w - 310, h - 10), FONT, 0.42, (160, 160, 160), 1, cv2.LINE_AA)
+    cv2.putText(
+        img,
+        "Q/Esc=quit  S=snapshot  P=pause  M=mode",
+        (w - 310, h - 10),
+        FONT,
+        0.42,
+        (160, 160, 160),
+        1,
+        cv2.LINE_AA,
+    )
 
     # Recent reads log (bottom-right panel)
     if recent_reads:
@@ -287,20 +310,36 @@ def draw_hud(img: np.ndarray, fps: float, detect_ms: float, ocr_ms: float,
         card_y = h - 34 - card_h
         cv2.rectangle(img, (panel_x - 10, card_y), (w - 10, h - 34), (15, 15, 15), -1)
         cv2.rectangle(img, (panel_x - 10, card_y), (w - 10, h - 34), (70, 70, 70), 1)
-        cv2.putText(img, "Recent Plates:", (panel_x - 4, card_y + 16),
-                    FONT, 0.42, (180, 180, 180), 1, cv2.LINE_AA)
+        cv2.putText(
+            img,
+            "Recent Plates:",
+            (panel_x - 4, card_y + 16),
+            FONT,
+            0.42,
+            (180, 180, 180),
+            1,
+            cv2.LINE_AA,
+        )
 
         for i, item in enumerate(reversed(recent_reads[-n_items:])):
             py = card_y + 36 + i * 22
-            cv2.putText(img, item, (panel_x, py), FONT, 0.50, COLOR_TEXT_FG, 1, cv2.LINE_AA)
+            cv2.putText(
+                img, item, (panel_x, py), FONT, 0.50, COLOR_TEXT_FG, 1, cv2.LINE_AA
+            )
 
 
 # ---------------------------------------------------------------------------
 # Main loop
 # ---------------------------------------------------------------------------
 
-def run(source: str, conf: float = 0.35, plate_conf: float = 0.25,
-        single_stage: bool = False, enable_ocr: bool = True) -> None:
+
+def run(
+    source: str,
+    conf: float = 0.35,
+    plate_conf: float = 0.25,
+    single_stage: bool = False,
+    enable_ocr: bool = True,
+) -> None:
     # ----- Load models -----
     logger.info("Loading vehicle detector (yolo11n.pt)…")
     try:
@@ -359,9 +398,11 @@ def run(source: str, conf: float = 0.35, plate_conf: float = 0.25,
     snapshot_dir.mkdir(parents=True, exist_ok=True)
 
     logger.info("Window open — Q/Esc=quit  S=snapshot  P=pause  M=toggle mode")
-    logger.info("Starting in %s mode | OCR: %s",
-                "SINGLE-STAGE" if single_stage else "TWO-STAGE",
-                "Tesseract" if pytesseract else "disabled")
+    logger.info(
+        "Starting in %s mode | OCR: %s",
+        "SINGLE-STAGE" if single_stage else "TWO-STAGE",
+        "Tesseract" if pytesseract else "disabled",
+    )
 
     while True:
         t_frame = time.perf_counter()
@@ -392,11 +433,13 @@ def run(source: str, conf: float = 0.35, plate_conf: float = 0.25,
                                 px1, py1, px2, py2 = map(int, pb.xyxy[0])
                                 box = (px1, py1, px2, py2)
                                 p_text = _match_previous_text(box, prev_plates)
-                                last_plate_boxes.append({
-                                    "conf": float(pb.conf[0]),
-                                    "box": box,
-                                    "text": p_text,
-                                })
+                                last_plate_boxes.append(
+                                    {
+                                        "conf": float(pb.conf[0]),
+                                        "box": box,
+                                        "text": p_text,
+                                    }
+                                )
                 else:
                     results = vehicle_model(
                         frame,
@@ -410,20 +453,22 @@ def run(source: str, conf: float = 0.35, plate_conf: float = 0.25,
                     if results and results[0].boxes is not None:
                         for box in results[0].boxes:
                             cls_id = int(box.cls[0])
-                            bconf  = float(box.conf[0])
+                            bconf = float(box.conf[0])
                             x1, y1, x2, y2 = map(int, box.xyxy[0])
-                            last_boxes.append({
-                                "class": VEHICLE_CLASSES.get(cls_id, "vehicle"),
-                                "conf": bconf,
-                                "box": (x1, y1, x2, y2),
-                                "plates": [],
-                            })
+                            last_boxes.append(
+                                {
+                                    "class": VEHICLE_CLASSES.get(cls_id, "vehicle"),
+                                    "conf": bconf,
+                                    "box": (x1, y1, x2, y2),
+                                    "plates": [],
+                                }
+                            )
                             if plate_model is not None:
                                 pad_x = int((x2 - x1) * 0.10)
                                 pad_y = int((y2 - y1) * 0.10)
                                 crop = frame[
-                                    max(0, y1 - pad_y): min(h, y2 + pad_y),
-                                    max(0, x1 - pad_x): min(w, x2 + pad_x),
+                                    max(0, y1 - pad_y) : min(h, y2 + pad_y),
+                                    max(0, x1 - pad_x) : min(w, x2 + pad_x),
                                 ]
                                 if crop.size > 0:
                                     pr = plate_model(crop, conf=plate_conf, verbose=False)
@@ -436,12 +481,16 @@ def run(source: str, conf: float = 0.35, plate_conf: float = 0.25,
                                                 x1 - pad_x + px2,
                                                 y1 - pad_y + py2,
                                             )
-                                            p_text = _match_previous_text(global_box, prev_plates)
-                                            last_boxes[-1]["plates"].append({
-                                                "conf": float(pb.conf[0]),
-                                                "box": global_box,
-                                                "text": p_text,
-                                            })
+                                            p_text = _match_previous_text(
+                                                global_box, prev_plates
+                                            )
+                                            last_boxes[-1]["plates"].append(
+                                                {
+                                                    "conf": float(pb.conf[0]),
+                                                    "box": global_box,
+                                                    "text": p_text,
+                                                }
+                                            )
 
                     # Auto-fallback: no vehicles found → scan full frame for plates
                     if not last_boxes and plate_model is not None:
@@ -452,11 +501,13 @@ def run(source: str, conf: float = 0.35, plate_conf: float = 0.25,
                                 px1, py1, px2, py2 = map(int, pb.xyxy[0])
                                 box = (px1, py1, px2, py2)
                                 p_text = _match_previous_text(box, prev_plates)
-                                last_plate_boxes.append({
-                                    "conf": float(pb.conf[0]),
-                                    "box": box,
-                                    "text": p_text,
-                                })
+                                last_plate_boxes.append(
+                                    {
+                                        "conf": float(pb.conf[0]),
+                                        "box": box,
+                                        "text": p_text,
+                                    }
+                                )
                     else:
                         auto_fallback = False
 
@@ -470,7 +521,8 @@ def run(source: str, conf: float = 0.35, plate_conf: float = 0.25,
 
                 # Read immediately if text is missing, or every OCR_REFRESH_N frames
                 needs_ocr = [
-                    p for p in all_current_plates
+                    p
+                    for p in all_current_plates
                     if not p.get("text") or (frame_idx % OCR_REFRESH_N == 0)
                 ]
 
@@ -478,7 +530,7 @@ def run(source: str, conf: float = 0.35, plate_conf: float = 0.25,
                     t_ocr = time.perf_counter()
                     for plate in needs_ocr:
                         px1, py1, px2, py2 = plate["box"]
-                        crop = frame[max(0, py1):min(h, py2), max(0, px1):min(w, px2)]
+                        crop = frame[max(0, py1) : min(h, py2), max(0, px1) : min(w, px2)]
                         text = _read_plate(pytesseract, crop)
                         if text:
                             plate["text"] = text
@@ -495,8 +547,15 @@ def run(source: str, conf: float = 0.35, plate_conf: float = 0.25,
             # Vehicles + nested plates (two-stage mode)
             for v in last_boxes:
                 x1, y1, x2, y2 = v["box"]
-                draw_box(annotated, x1, y1, x2, y2,
-                         f"{v['class']} {v['conf']:.0%}", COLOR_VEHICLE)
+                draw_box(
+                    annotated,
+                    x1,
+                    y1,
+                    x2,
+                    y2,
+                    f"{v['class']} {v['conf']:.0%}",
+                    COLOR_VEHICLE,
+                )
                 for plate in v.get("plates", []):
                     px1, py1, px2, py2 = plate["box"]
                     label = f"plate {plate['conf']:.0%}"
@@ -515,10 +574,18 @@ def run(source: str, conf: float = 0.35, plate_conf: float = 0.25,
             frame_times.append(time.perf_counter() - t_frame)
             fps = len(frame_times) / sum(frame_times) if frame_times else 0.0
 
-            draw_hud(annotated, fps, last_detect_ms, last_ocr_ms,
-                     len(last_boxes), n_plates, paused,
-                     single_stage=single_stage, auto_fallback=auto_fallback,
-                     recent_reads=recent_reads)
+            draw_hud(
+                annotated,
+                fps,
+                last_detect_ms,
+                last_ocr_ms,
+                len(last_boxes),
+                n_plates,
+                paused,
+                single_stage=single_stage,
+                auto_fallback=auto_fallback,
+                recent_reads=recent_reads,
+            )
 
             cv2.imshow(win, annotated)
             frame_idx += 1
@@ -538,8 +605,9 @@ def run(source: str, conf: float = 0.35, plate_conf: float = 0.25,
             single_stage = not single_stage
             last_boxes = []
             last_plate_boxes = []
-            logger.info("Switched to %s mode",
-                        "SINGLE-STAGE" if single_stage else "TWO-STAGE")
+            logger.info(
+                "Switched to %s mode", "SINGLE-STAGE" if single_stage else "TWO-STAGE"
+            )
 
         if paused:
             time.sleep(0.03)
@@ -551,20 +619,32 @@ def run(source: str, conf: float = 0.35, plate_conf: float = 0.25,
 
 def _parse(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="GateSentinel live GUI demo")
-    p.add_argument("--source", default="0",
-                   help="Camera index, video file, or RTSP URL (default: 0)")
-    p.add_argument("--conf", type=float, default=0.35,
-                   help="Vehicle detection confidence threshold (default: 0.35)")
-    p.add_argument("--plate-conf", type=float, default=0.25,
-                   help="Plate detection confidence threshold (default: 0.25)")
-    p.add_argument("--single-stage", action="store_true",
-                   help="Run plate detector on full frame (no vehicle needed)")
-    p.add_argument("--no-ocr", action="store_true",
-                   help="Disable Tesseract OCR (faster, boxes only)")
+    p.add_argument(
+        "--source", default="0", help="Camera index, video file, or RTSP URL (default: 0)"
+    )
+    p.add_argument(
+        "--conf",
+        type=float,
+        default=0.35,
+        help="Vehicle detection confidence threshold (default: 0.35)",
+    )
+    p.add_argument(
+        "--plate-conf",
+        type=float,
+        default=0.25,
+        help="Plate detection confidence threshold (default: 0.25)",
+    )
+    p.add_argument(
+        "--single-stage",
+        action="store_true",
+        help="Run plate detector on full frame (no vehicle needed)",
+    )
+    p.add_argument(
+        "--no-ocr", action="store_true", help="Disable Tesseract OCR (faster, boxes only)"
+    )
     return p.parse_args(argv)
 
 
 if __name__ == "__main__":
     args = _parse()
-    run(args.source, args.conf, args.plate_conf,
-        args.single_stage, not args.no_ocr)
+    run(args.source, args.conf, args.plate_conf, args.single_stage, not args.no_ocr)

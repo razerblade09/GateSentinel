@@ -62,9 +62,7 @@ class TesseractEngine(OCREngine):
             pytesseract.pytesseract.tesseract_cmd = str(resolved)
         self._binary = resolved
 
-        self._config = (
-            f"--psm {psm} --oem 3 -c tessedit_char_whitelist={WHITELIST}"
-        )
+        self._config = f"--psm {psm} --oem 3 -c tessedit_char_whitelist={WHITELIST}"
 
     @staticmethod
     def _resolve_binary(binary: Path | str | None) -> Path | None:

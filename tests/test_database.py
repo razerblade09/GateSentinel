@@ -16,23 +16,18 @@ from __future__ import annotations
 import datetime
 
 import pytest
-from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
 
 from alpr.config.schema import DatabaseConfig
 from alpr.database import (
-    AccessEvent,
-    PlateRead,
     Repository,
     Vehicle,
     build_engine,
     clear_engine_cache,
     session_factory,
 )
-from alpr.database.session import build_engine as _build_engine
-from alpr.ocr.types import PlateRead as OcrPlateRead, TextLine
+from alpr.ocr.types import PlateRead as OcrPlateRead
 from alpr.tracking.tracker import VoteResult
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -93,6 +88,7 @@ def _vote(
 class TestBuildEngine:
     def test_creates_tables(self, engine: Engine) -> None:
         from sqlalchemy import inspect
+
         inspector = inspect(engine)
         tables = set(inspector.get_table_names())
         assert {"vehicles", "plate_reads", "access_events"}.issubset(tables)
@@ -119,14 +115,18 @@ class TestBuildEngine:
 class TestSessionFactory:
     def test_commit_on_clean_exit(self, engine: Engine) -> None:
         with session_factory(engine) as s:
-            s.add(Vehicle(
-                track_id=1, session_id="x",
-                first_seen_at=datetime.datetime.now(tz=datetime.timezone.utc),
-                last_seen_at=datetime.datetime.now(tz=datetime.timezone.utc),
-            ))
+            s.add(
+                Vehicle(
+                    track_id=1,
+                    session_id="x",
+                    first_seen_at=datetime.datetime.now(tz=datetime.timezone.utc),
+                    last_seen_at=datetime.datetime.now(tz=datetime.timezone.utc),
+                )
+            )
         # Data should be visible in a new session.
         with session_factory(engine) as s:
             from sqlalchemy import select
+
             count = s.execute(
                 select(__import__("sqlalchemy").func.count()).select_from(Vehicle)
             ).scalar()
@@ -135,17 +135,21 @@ class TestSessionFactory:
     def test_rollback_on_exception(self, engine: Engine) -> None:
         try:
             with session_factory(engine) as s:
-                s.add(Vehicle(
-                    track_id=99, session_id="x",
-                    first_seen_at=datetime.datetime.now(tz=datetime.timezone.utc),
-                    last_seen_at=datetime.datetime.now(tz=datetime.timezone.utc),
-                ))
+                s.add(
+                    Vehicle(
+                        track_id=99,
+                        session_id="x",
+                        first_seen_at=datetime.datetime.now(tz=datetime.timezone.utc),
+                        last_seen_at=datetime.datetime.now(tz=datetime.timezone.utc),
+                    )
+                )
                 raise ValueError("simulated failure")
         except ValueError:
             pass
 
         with session_factory(engine) as s:
             from sqlalchemy import select
+
             count = s.execute(
                 select(__import__("sqlalchemy").func.count())
                 .select_from(Vehicle)
@@ -194,6 +198,7 @@ class TestVehicleRepository:
 
         # Small sleep to ensure timestamp changes.
         import time
+
         time.sleep(0.01)
         repo.touch_vehicle(v.id)
 
@@ -264,9 +269,7 @@ class TestPlateReadRepository:
 class TestAccessEventRepository:
     def test_record_access_persists(self, repo: Repository) -> None:
         v = repo.open_vehicle(track_id=1)
-        event = repo.record_access(
-            v.id, _vote(), authorised=True, gate_opened=True
-        )
+        event = repo.record_access(v.id, _vote(), authorised=True, gate_opened=True)
         assert event.id is not None
         assert event.plate == "ABC1234"
         assert event.authorised is True
@@ -283,7 +286,10 @@ class TestAccessEventRepository:
     def test_image_path_stored(self, repo: Repository) -> None:
         v = repo.open_vehicle(track_id=1)
         event = repo.record_access(
-            v.id, _vote(), authorised=True, gate_opened=True,
+            v.id,
+            _vote(),
+            authorised=True,
+            gate_opened=True,
             image_path="/tmp/frame_001.jpg",
         )
         assert event.image_path == "/tmp/frame_001.jpg"

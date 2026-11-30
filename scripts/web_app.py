@@ -10,6 +10,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import contextlib
 import re
 import sys
 import threading
@@ -29,8 +30,8 @@ setup_logging("INFO")
 logger = get_logger("web_app")
 
 VEHICLE_CLASSES = {2: "car", 3: "motorcycle", 5: "bus", 7: "truck"}
-COLOR_VEHICLE = (57, 255, 20)   # neon green
-COLOR_PLATE   = (0, 140, 255)   # orange
+COLOR_VEHICLE = (57, 255, 20)  # neon green
+COLOR_PLATE = (0, 140, 255)  # orange
 COLOR_BADGE_BG = (20, 20, 20)
 COLOR_BADGE_FG = (0, 255, 255)
 
@@ -123,9 +124,7 @@ class StreamingHandler(BaseHTTPRequestHandler):
             self.wfile.write(HTML_DASHBOARD.encode("utf-8"))
         elif self.path == "/video_feed":
             self.send_response(200)
-            self.send_header(
-                "Content-Type", "multipart/x-mixed-replace; boundary=frame"
-            )
+            self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
             self.end_headers()
             while True:
                 if latest_jpeg:
@@ -149,6 +148,7 @@ class StreamingHandler(BaseHTTPRequestHandler):
 def _init_ocr():
     try:
         import pytesseract
+
         if TESS_BINARY.is_file():
             pytesseract.pytesseract.tesseract_cmd = str(TESS_BINARY)
         pytesseract.image_to_string(
@@ -177,7 +177,9 @@ def _read_plate(pytesseract, crop: np.ndarray) -> str:
     if inner.size == 0:
         return ""
 
-    cfg = "--psm 7 --oem 3 -c tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 "
+    cfg = (
+        "--psm 7 --oem 3 -c tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 "
+    )
     raw = pytesseract.image_to_string(inner, config=cfg).strip()
     if not raw:
         _, otsu = cv2.threshold(inner, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
@@ -254,8 +256,8 @@ def video_loop(source: str):
                         pad_x = int((x2 - x1) * 0.10)
                         pad_y = int((y2 - y1) * 0.10)
                         crop = frame[
-                            max(0, y1 - pad_y):min(h, y2 + pad_y),
-                            max(0, x1 - pad_x):min(w, x2 + pad_x),
+                            max(0, y1 - pad_y) : min(h, y2 + pad_y),
+                            max(0, x1 - pad_x) : min(w, x2 + pad_x),
                         ]
                         if crop.size > 0:
                             pr = plate_model(crop, conf=0.25, verbose=False)
@@ -264,16 +266,18 @@ def video_loop(source: str):
                                     px1, py1, px2, py2 = map(int, pb.xyxy[0])
                                     p_crop = crop[py1:py2, px1:px2]
                                     text = _read_plate(pytesseract, p_crop)
-                                    v_item["plates"].append({
-                                        "box": (
-                                            x1 - pad_x + px1,
-                                            y1 - pad_y + py1,
-                                            x1 - pad_x + px2,
-                                            y1 - pad_y + py2,
-                                        ),
-                                        "conf": float(pb.conf[0]),
-                                        "text": text,
-                                    })
+                                    v_item["plates"].append(
+                                        {
+                                            "box": (
+                                                x1 - pad_x + px1,
+                                                y1 - pad_y + py1,
+                                                x1 - pad_x + px2,
+                                                y1 - pad_y + py2,
+                                            ),
+                                            "conf": float(pb.conf[0]),
+                                            "text": text,
+                                        }
+                                    )
                     cached_boxes.append(v_item)
 
             # Auto-fallback: if no vehicle found, scan full frame for plate
@@ -284,11 +288,13 @@ def video_loop(source: str):
                         px1, py1, px2, py2 = map(int, pb.xyxy[0])
                         p_crop = frame[py1:py2, px1:px2]
                         text = _read_plate(pytesseract, p_crop)
-                        cached_plates.append({
-                            "box": (px1, py1, px2, py2),
-                            "conf": float(pb.conf[0]),
-                            "text": text,
-                        })
+                        cached_plates.append(
+                            {
+                                "box": (px1, py1, px2, py2),
+                                "conf": float(pb.conf[0]),
+                                "text": text,
+                            }
+                        )
 
         # Draw annotations
         for v in cached_boxes:
@@ -359,7 +365,9 @@ def video_loop(source: str):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--source", default="0", help="Camera index (0 for USB, 1 for laptop)")
+    parser.add_argument(
+        "--source", default="0", help="Camera index (0 for USB, 1 for laptop)"
+    )
     parser.add_argument("--port", type=int, default=8080)
     args = parser.parse_args()
 
@@ -369,10 +377,8 @@ def main():
     server_address = ("", args.port)
     httpd = ThreadingHTTPServer(server_address, StreamingHandler)
     logger.info("Serving GateSentinel Web UI on http://localhost:%d", args.port)
-    try:
+    with contextlib.suppress(KeyboardInterrupt):
         httpd.serve_forever()
-    except KeyboardInterrupt:
-        pass
 
 
 if __name__ == "__main__":

@@ -6,10 +6,10 @@ from alpr.pipeline.pipeline import Pipeline
 from alpr.pipeline.types import FrameResult, GateDecision, PlateInFrame
 
 __all__ = [
-    "open_capture",
-    "build_pipeline",
-    "Pipeline",
     "FrameResult",
     "GateDecision",
+    "Pipeline",
     "PlateInFrame",
+    "build_pipeline",
+    "open_capture",
 ]

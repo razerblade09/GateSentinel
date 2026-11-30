@@ -18,8 +18,8 @@ from pathlib import Path
 # Allow running directly from a checkout without installing the package first.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from alpr.config import ConfigError, load_config  # noqa: E402
-from alpr.utils import configure_logging, get_logger  # noqa: E402
+from alpr.config import ConfigError, load_config
+from alpr.utils import configure_logging, get_logger
 
 logger = get_logger(__name__)
 

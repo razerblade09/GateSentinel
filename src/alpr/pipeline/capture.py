@@ -126,6 +126,4 @@ def _is_file_source(source: str) -> bool:
     """True when ``source`` looks like a local file path rather than a device."""
     if source.isdigit():
         return False
-    if source.lower().startswith(("rtsp://", "http://", "https://")):
-        return False
-    return True
+    return not source.lower().startswith(("rtsp://", "http://", "https://"))

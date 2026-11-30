@@ -7,8 +7,7 @@ tries to open a non-existent directory an hour later.
 
 from __future__ import annotations
 
-import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 
@@ -25,7 +24,7 @@ class ExportFormat(str, Enum):
     ONNX = "onnx"
     OPENVINO = "openvino"
 
-    def __str__(self) -> str:  # noqa: D105
+    def __str__(self) -> str:
         return self.value
 
 
@@ -89,7 +88,7 @@ class ExportResult:
             error=error,
         )
 
-    def __str__(self) -> str:  # noqa: D105
+    def __str__(self) -> str:
         status = "OK" if self.ok else f"FAILED ({self.error})"
         dest = str(self.output_path) if self.output_path else "—"
         return (
@@ -119,7 +118,7 @@ class BenchmarkResult:
     n_runs: int
     imgsz: int
 
-    def __str__(self) -> str:  # noqa: D105
+    def __str__(self) -> str:
         return (
             f"[{self.format}] {self.weights_path.name}: "
             f"mean={self.mean_ms:.1f}ms  p95={self.p95_ms:.1f}ms  "

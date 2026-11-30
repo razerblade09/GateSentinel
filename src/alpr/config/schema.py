@@ -211,12 +211,26 @@ class PlateFormatConfig(StrictModel):
         }
     )
     letter_to_digit: dict[str, str] = Field(
-        default_factory=lambda: {"O": "0", "Q": "0", "I": "1", "L": "1", "Z": "2",
-                                 "S": "5", "B": "8", "G": "6"}
+        default_factory=lambda: {
+            "O": "0",
+            "Q": "0",
+            "I": "1",
+            "L": "1",
+            "Z": "2",
+            "S": "5",
+            "B": "8",
+            "G": "6",
+        }
     )
     digit_to_letter: dict[str, str] = Field(
-        default_factory=lambda: {"0": "O", "1": "I", "2": "Z", "5": "S", "8": "B",
-                                 "6": "G"}
+        default_factory=lambda: {
+            "0": "O",
+            "1": "I",
+            "2": "Z",
+            "5": "S",
+            "8": "B",
+            "6": "G",
+        }
     )
     max_corrections: int = Field(
         default=2,
@@ -281,9 +295,7 @@ class AppConfig(StrictModel):
     paths: PathsConfig = Field(default_factory=PathsConfig)
     runtime: RuntimeConfig = Field(default_factory=RuntimeConfig)
     camera: CameraConfig = Field(default_factory=CameraConfig)
-    vehicle_detector: VehicleDetectorConfig = Field(
-        default_factory=VehicleDetectorConfig
-    )
+    vehicle_detector: VehicleDetectorConfig = Field(default_factory=VehicleDetectorConfig)
     plate_detector: PlateDetectorConfig = Field(default_factory=PlateDetectorConfig)
     tracking: TrackingConfig = Field(default_factory=TrackingConfig)
     ocr: OCRConfig = Field(default_factory=OCRConfig)

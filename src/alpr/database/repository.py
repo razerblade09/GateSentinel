@@ -18,7 +18,7 @@ actually needs. YAGNI applies. Add a method when you need it, not before.
 from __future__ import annotations
 
 import datetime
-from typing import Sequence
+from collections.abc import Sequence
 
 from sqlalchemy import select
 from sqlalchemy.engine import Engine
@@ -155,7 +155,9 @@ class Repository:
             session.add(row)
         logger.debug(
             "added read: vehicle_id=%d text=%r valid=%s",
-            vehicle_id, ocr_read.text, ocr_read.is_valid,
+            vehicle_id,
+            ocr_read.text,
+            ocr_read.is_valid,
         )
         return row
 
@@ -220,7 +222,9 @@ class Repository:
             session.add(event)
         logger.info(
             "access event: plate=%r authorised=%s gate=%s",
-            result.text, authorised, gate_opened,
+            result.text,
+            authorised,
+            gate_opened,
         )
         return event
 

@@ -32,16 +32,14 @@ from alpr.evaluation.ocr import (
 )
 
 __all__ = [
-    # detection
     "DetectionResult",
     "DetectionSample",
+    "OCRSample",
+    "OCRSummary",
     "average_precision",
+    "character_error_rate",
     "compute_iou",
     "detection_metrics",
     "match_predictions",
-    # ocr
-    "OCRSample",
-    "OCRSummary",
-    "character_error_rate",
     "ocr_metrics",
 ]

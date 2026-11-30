@@ -42,7 +42,7 @@ from pathlib import Path
 # Project root → sys.path so the script works without ``pip install -e .``
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
-from alpr.export.benchmark import benchmark, compare
+from alpr.export.benchmark import compare
 from alpr.export.onnx import export_onnx
 from alpr.export.openvino import export_openvino
 from alpr.export.types import ExportFormat, ExportResult
@@ -118,7 +118,9 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return p.parse_args(argv)
 
 
-def _run_export(weights: Path, fmt: ExportFormat, args: argparse.Namespace) -> ExportResult:
+def _run_export(
+    weights: Path, fmt: ExportFormat, args: argparse.Namespace
+) -> ExportResult:
     if fmt is ExportFormat.ONNX:
         return export_onnx(
             weights,

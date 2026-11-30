@@ -96,7 +96,9 @@ def crop(image: np.ndarray, x1: int, y1: int, x2: int, y2: int) -> np.ndarray:
         A NumPy view of the sub-image, same dtype as ``image``.
     """
     if x2 <= x1 or y2 <= y1:
-        return np.empty((0, 0, image.shape[2] if image.ndim == 3 else 1), dtype=image.dtype)
+        return np.empty(
+            (0, 0, image.shape[2] if image.ndim == 3 else 1), dtype=image.dtype
+        )
     return image[y1:y2, x1:x2]
 
 

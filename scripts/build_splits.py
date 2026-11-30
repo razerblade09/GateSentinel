@@ -15,13 +15,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from alpr.config import load_config  # noqa: E402
-from alpr.data.audit import format_audit  # noqa: E402
-from alpr.data.discovery import DatasetError, discover  # noqa: E402
-from alpr.data.audit import audit_records  # noqa: E402
-from alpr.data.materialize import materialize, save_manifest  # noqa: E402
-from alpr.data.splitting import SplitError, format_split, split_records  # noqa: E402
-from alpr.utils import configure_logging  # noqa: E402
+from alpr.config import load_config
+from alpr.data.audit import (
+    audit_records,
+    format_audit,
+)
+from alpr.data.discovery import DatasetError, discover
+from alpr.data.materialize import materialize, save_manifest
+from alpr.data.splitting import SplitError, format_split, split_records
+from alpr.utils import configure_logging
 
 
 def main() -> int:

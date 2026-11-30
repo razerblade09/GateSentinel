@@ -78,7 +78,7 @@ def benchmark(
     )
 
     try:
-        from ultralytics import YOLO  # noqa: PLC0415
+        from ultralytics import YOLO
     except ImportError as exc:
         raise RuntimeError(
             "ultralytics is required for benchmarking; run: pip install ultralytics"
@@ -134,9 +134,7 @@ def compare(
     Returns:
         List of :class:`BenchmarkResult`, fastest first.
     """
-    results = [
-        benchmark(p, n_runs=n_runs, imgsz=imgsz, device=device) for p in paths
-    ]
+    results = [benchmark(p, n_runs=n_runs, imgsz=imgsz, device=device) for p in paths]
     return sorted(results, key=lambda r: r.mean_ms)
 
 

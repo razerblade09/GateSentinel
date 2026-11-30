@@ -157,7 +157,7 @@ def test_out_of_range_confidence_is_rejected(
 
 def test_tracking_requires_vehicle_stage() -> None:
     """Voting needs a per-vehicle identity; the combination must be refused."""
-    with pytest.raises(ValidationError, match="tracking.enabled requires"):
+    with pytest.raises(ValidationError, match=r"tracking\.enabled requires"):
         AppConfig.model_validate(
             {"tracking": {"enabled": True}, "vehicle_detector": {"enabled": False}}
         )
@@ -195,9 +195,7 @@ def test_missing_baseline_raises(tmp_path: Path, project_root: Path) -> None:
 
 def test_unknown_profile_lists_available(config_dir: Path, project_root: Path) -> None:
     with pytest.raises(ConfigError, match="available: default, kaggle"):
-        load_config(
-            "nope", config_dir=config_dir, project_root=project_root, environ={}
-        )
+        load_config("nope", config_dir=config_dir, project_root=project_root, environ={})
 
 
 def test_deep_merge_does_not_mutate_inputs() -> None:

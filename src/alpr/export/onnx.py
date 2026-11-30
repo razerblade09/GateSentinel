@@ -93,7 +93,7 @@ def export_onnx(
         # Import lazily — ultralytics is a heavy dependency and importing it at
         # module level would slow down every CLI invocation that imports this
         # module.
-        from ultralytics import YOLO  # noqa: PLC0415
+        from ultralytics import YOLO
 
         model = YOLO(str(weights))
         exported = model.export(
@@ -106,7 +106,7 @@ def export_onnx(
         )
         output_path = Path(exported) if exported else weights.with_suffix(_ONNX_SUFFIX)
 
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("ONNX export failed: %s", exc)
         return ExportResult.failure(
             weights,

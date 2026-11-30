@@ -16,8 +16,9 @@ framework, so there is never a question about which layer won.
 from __future__ import annotations
 
 import os
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 import yaml
 
@@ -97,7 +98,7 @@ def env_overrides(environ: Mapping[str, str] | None = None) -> dict[str, Any]:
     for raw_key, raw_value in environ.items():
         if not raw_key.startswith(ENV_PREFIX):
             continue
-        path = [part.lower() for part in raw_key[len(ENV_PREFIX):].split(ENV_DELIMITER)]
+        path = [part.lower() for part in raw_key[len(ENV_PREFIX) :].split(ENV_DELIMITER)]
         if not path or any(not part for part in path):
             raise ConfigError(f"malformed config environment variable: {raw_key}")
 
@@ -140,7 +141,9 @@ def _resolve_paths(data: dict[str, Any], project_root: Path) -> dict[str, Any]:
         if field == "project_root":
             continue
         candidate = Path(paths[field])
-        paths[field] = candidate if candidate.is_absolute() else (root / candidate).resolve()
+        paths[field] = (
+            candidate if candidate.is_absolute() else (root / candidate).resolve()
+        )
 
     return {**data, "paths": paths}
 

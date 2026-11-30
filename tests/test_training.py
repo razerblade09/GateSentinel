@@ -20,7 +20,6 @@ import pytest
 from alpr.training.config import TrainingConfig
 from alpr.training.trainer import train
 
-
 # ===========================================================================
 # TrainingConfig validation
 # ===========================================================================
@@ -117,7 +116,9 @@ class TestTrainFunction:
     def test_yolo_called_with_correct_data_arg(self, tmp_path: Path) -> None:
         """When the dataset YAML exists, train() should forward its path to YOLO."""
         yaml_path = tmp_path / "dataset.yaml"
-        yaml_path.write_text("path: /tmp\ntrain: train.txt\nval: val.txt\nnames:\n  0: plate\n")
+        yaml_path.write_text(
+            "path: /tmp\ntrain: train.txt\nval: val.txt\nnames:\n  0: plate\n"
+        )
 
         fake_model = MagicMock()
         fake_results = MagicMock()
@@ -154,9 +155,11 @@ class TestTrainFunction:
         fake_model.train.side_effect = RuntimeError("GPU out of memory")
 
         cfg = TrainingConfig(dataset_yaml=yaml_path, epochs=1)
-        with patch("alpr.training.trainer.YOLO", return_value=fake_model):
-            with pytest.raises(RuntimeError, match="YOLO training failed"):
-                train(cfg)
+        with (
+            patch("alpr.training.trainer.YOLO", return_value=fake_model),
+            pytest.raises(RuntimeError, match="YOLO training failed"),
+        ):
+            train(cfg)
 
 
 # ===========================================================================

@@ -5,15 +5,12 @@ from alpr.database.repository import Repository
 from alpr.database.session import build_engine, clear_engine_cache, session_factory
 
 __all__ = [
-    # models
-    "Base",
-    "Vehicle",
-    "PlateRead",
     "AccessEvent",
-    # session
+    "Base",
+    "PlateRead",
+    "Repository",
+    "Vehicle",
     "build_engine",
     "clear_engine_cache",
     "session_factory",
-    # repository
-    "Repository",
 ]

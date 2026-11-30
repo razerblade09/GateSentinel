@@ -31,11 +31,11 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from alpr.config import load_config  # noqa: E402
-from alpr.data.discovery import DatasetError, discover  # noqa: E402
-from alpr.data.types import ImageRecord  # noqa: E402
-from alpr.ocr import PlateRead, build_recognizer  # noqa: E402
-from alpr.utils import configure_logging  # noqa: E402
+from alpr.config import load_config
+from alpr.data.discovery import DatasetError, discover
+from alpr.data.types import ImageRecord
+from alpr.ocr import PlateRead, build_recognizer
+from alpr.utils import configure_logging
 
 
 def crop_plate(
@@ -121,7 +121,7 @@ def main() -> int:
             print(f"{engine_name}: unavailable ({type(exc).__name__}: {exc})\n")
             continue
 
-        recognizer._engine.warmup()  # noqa: SLF001 - benchmark needs a fair first call
+        recognizer._engine.warmup()
 
         start = time.perf_counter()
         reads = [recognizer.read(crop) for _, crop in crops]
@@ -134,7 +134,9 @@ def main() -> int:
         print("no engines available", file=sys.stderr)
         return 1
 
-    print(f"{'engine':<22}{'got text':>10}{'valid fmt':>11}{'mean conf':>11}{'ms/crop':>10}")
+    print(
+        f"{'engine':<22}{'got text':>10}{'valid fmt':>11}{'mean conf':>11}{'ms/crop':>10}"
+    )
     print("-" * 64)
     for engine_name, reads in results.items():
         got_text = sum(1 for r in reads if r.raw_text)

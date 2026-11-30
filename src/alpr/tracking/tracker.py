@@ -227,7 +227,6 @@ class TrackVoter:
         Returns:
             Zero or more :class:`VoteResult` objects.
         """
-        now = time.monotonic()
         expired = [
             state
             for state in self._tracks.values()
@@ -240,9 +239,7 @@ class TrackVoter:
         to_remove = [
             tid
             for tid, state in self._tracks.items()
-            if state.emitted or (
-                state.age_s() >= self._cfg.track_timeout_s * 2
-            )
+            if state.emitted or (state.age_s() >= self._cfg.track_timeout_s * 2)
         ]
         for tid in to_remove:
             del self._tracks[tid]
@@ -281,13 +278,15 @@ class TrackVoter:
             key=lambda t: (vote_counts[t], float(np.mean(vote_conf[t]))),
         )
         mean_conf = float(np.mean(vote_conf[winner]))
-        fmt = next(
-            (r.format_name for r in valid if r.text == winner), None
-        )
+        fmt = next((r.format_name for r in valid if r.text == winner), None)
 
         logger.debug(
             "track %d voted: %r (%d/%d valid reads, conf=%.2f)",
-            state.track_id, winner, len(valid), n_reads, mean_conf,
+            state.track_id,
+            winner,
+            len(valid),
+            n_reads,
+            mean_conf,
         )
 
         return VoteResult(

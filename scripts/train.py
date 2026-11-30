@@ -73,7 +73,9 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--imgsz", type=int, default=640)
     p.add_argument("--workers", type=int, default=4)
     # ---- optimiser -----------------------------------------------------------
-    p.add_argument("--optimizer", default="auto", choices=["SGD", "Adam", "AdamW", "auto"])
+    p.add_argument(
+        "--optimizer", default="auto", choices=["SGD", "Adam", "AdamW", "auto"]
+    )
     p.add_argument("--lr0", type=float, default=0.01)
     # ---- output --------------------------------------------------------------
     p.add_argument(

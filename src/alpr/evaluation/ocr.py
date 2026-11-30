@@ -32,7 +32,6 @@ from dataclasses import dataclass
 from alpr.config.schema import PlateFormatConfig
 from alpr.ocr.postprocess import matches_any_format, normalize
 
-
 # ---------------------------------------------------------------------------
 # Data types
 # ---------------------------------------------------------------------------
@@ -84,7 +83,7 @@ class OCRSummary:
     exact_match_rate: float
     format_match_rate: float | None
     read_rate: float
-    per_engine: dict[str, "OCRSummary"]
+    per_engine: dict[str, OCRSummary]
 
     def __str__(self) -> str:
         fmt = (
@@ -261,9 +260,7 @@ def ocr_metrics(
     engines = {s.engine for s in samples if s.engine}
     if engines:
         summary.per_engine = {
-            engine: _summarise(
-                [s for s in samples if s.engine == engine], format_config
-            )
+            engine: _summarise([s for s in samples if s.engine == engine], format_config)
             for engine in sorted(engines)
         }
 

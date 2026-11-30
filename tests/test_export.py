@@ -22,11 +22,10 @@ Test groups
 from __future__ import annotations
 
 import sys
-from io import StringIO
 from pathlib import Path
 from types import ModuleType
 from typing import Any
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -52,10 +51,10 @@ class _FakeYOLO:
             return str(p.parent / (p.stem + "_openvino_model"))
         raise ValueError(f"unsupported fake export format: {format}")
 
-    def to(self, device: str) -> None:  # noqa: D102
+    def to(self, device: str) -> None:
         pass
 
-    def __call__(self, *args: Any, **kwargs: Any) -> list:  # noqa: D102
+    def __call__(self, *args: Any, **kwargs: Any) -> list:
         return []
 
 
@@ -337,7 +336,7 @@ class TestExportCLI:
         )
 
         sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
-        import scripts.export as exp_script  # noqa: PLC0415
+        import scripts.export as exp_script
 
         with (
             patch.object(exp_script, "export_onnx", return_value=fake_result_ok),

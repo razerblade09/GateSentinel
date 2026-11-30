@@ -53,7 +53,11 @@ def _load_allow_list(path: Path | None) -> set[str]:
     if not path.exists():
         sys.exit(f"allow-list file not found: {path}")
     lines = path.read_text(encoding="utf-8").splitlines()
-    plates = {line.strip().upper() for line in lines if line.strip() and not line.startswith("#")}
+    plates = {
+        line.strip().upper()
+        for line in lines
+        if line.strip() and not line.startswith("#")
+    }
     return plates
 
 
@@ -163,6 +167,7 @@ def main(argv: list[str] | None = None) -> None:
             if args.show:
                 _show_frame(frame, result)
                 import cv2
+
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     break
 
@@ -171,6 +176,7 @@ def main(argv: list[str] | None = None) -> None:
     finally:
         if args.show:
             import cv2
+
             cv2.destroyAllWindows()
 
     logger.info("processed %d frames", frames_processed)
@@ -199,13 +205,18 @@ def _show_frame(frame, result) -> None:  # type: ignore[no-untyped-def]
             overlay,
             (int(vehicle.x1), int(vehicle.y1)),
             (int(vehicle.x2), int(vehicle.y2)),
-            (0, 255, 0), 2,
+            (0, 255, 0),
+            2,
         )
         if vehicle.track_id is not None:
             cv2.putText(
-                overlay, f"T{vehicle.track_id}",
+                overlay,
+                f"T{vehicle.track_id}",
                 (int(vehicle.x1), int(vehicle.y1) - 6),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2,
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.6,
+                (0, 255, 0),
+                2,
             )
     for plate in result.plates:
         b = plate.plate_box
@@ -213,9 +224,13 @@ def _show_frame(frame, result) -> None:  # type: ignore[no-untyped-def]
         cv2.rectangle(overlay, (int(b.x1), int(b.y1)), (int(b.x2), int(b.y2)), color, 2)
         if plate.ocr_read.text:
             cv2.putText(
-                overlay, plate.ocr_read.text,
+                overlay,
+                plate.ocr_read.text,
                 (int(b.x1), int(b.y2) + 18),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2,
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.7,
+                color,
+                2,
             )
     cv2.imshow("ALPR", overlay)
 

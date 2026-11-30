@@ -70,12 +70,8 @@ def build_pipeline(
 
     # ---- Models ----------------------------------------------------------
     models_dir = config.paths.models_dir
-    vehicle_model = load_model(
-        config.vehicle_detector.weights, models_dir, device=device
-    )
-    plate_model = load_model(
-        config.plate_detector.weights, models_dir, device=device
-    )
+    vehicle_model = load_model(config.vehicle_detector.weights, models_dir, device=device)
+    plate_model = load_model(config.plate_detector.weights, models_dir, device=device)
 
     # ---- Stage 1 ---------------------------------------------------------
     vehicle_detector = VehicleDetector(vehicle_model, config.vehicle_detector)

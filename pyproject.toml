@@ -54,6 +54,15 @@ target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = [
+    "E501",    # Line too long — HTML templates and long docstring URLs are acceptable
+    "RUF002",  # Ambiguous × in docstrings — used intentionally for math notation
+    "RUF003",  # Ambiguous × in comments — used intentionally for math notation
+    "B017",    # pytest.raises(Exception) — acceptable for Pydantic validation tests
+]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/web_app.py" = ["E501"]  # HTML template strings cannot be wrapped
 
 [tool.mypy]
 python_version = "3.10"

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from alpr.data.audit import audit_records, group_records, percentiles
+from alpr.data.audit import audit_records, percentiles
 from alpr.data.discovery import discover, label_path_for, parse_label_file
 from alpr.data.grouping import build_group_index, strip_export_suffixes
 from alpr.data.materialize import load_manifest, materialize, save_manifest
@@ -218,7 +218,7 @@ def test_every_image_appears_exactly_once(many_groups: Path) -> None:
 
 def test_ratios_must_sum_to_one(many_groups: Path) -> None:
     records, _ = discover(many_groups)
-    with pytest.raises(SplitError, match="must sum to 1.0"):
+    with pytest.raises(SplitError, match=r"must sum to 1\.0"):
         split_records(
             records,
             dataset_root=many_groups,

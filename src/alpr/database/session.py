@@ -29,10 +29,10 @@ in isolation with an in-memory SQLite database.
 
 from __future__ import annotations
 
+from collections.abc import Generator
 from contextlib import contextmanager
-from typing import Generator
 
-from sqlalchemy import create_engine, event, text
+from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -66,6 +66,7 @@ def build_engine(config: DatabaseConfig) -> Engine:
     engine = create_engine(config.url, echo=config.echo)
 
     if config.url.startswith("sqlite") and config.wal:
+
         @event.listens_for(engine, "connect")
         def _set_wal(dbapi_conn, _connection_record):  # type: ignore[no-untyped-def]
             dbapi_conn.execute("PRAGMA journal_mode=WAL")

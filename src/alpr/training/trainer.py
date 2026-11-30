@@ -25,7 +25,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import yaml
 from ultralytics import YOLO
 
 from alpr.training.config import TrainingConfig
@@ -109,7 +108,7 @@ def train(config: TrainingConfig) -> Path:
         train_kwargs["device"] = config.device
 
     try:
-        results = model.train(**train_kwargs)
+        model.train(**train_kwargs)
     except Exception as exc:
         raise RuntimeError(f"YOLO training failed: {exc}") from exc
 
@@ -151,8 +150,8 @@ def kaggle_setup(
         Path to the ``dataset.yaml`` ready for :func:`train`.
     """
     from alpr.data.audit import audit_dataset
-    from alpr.data.splitting import split
     from alpr.data.materialize import materialize
+    from alpr.data.splitting import split
 
     input_root = Path(input_root)
     working_dir = Path(working_dir)
@@ -167,7 +166,11 @@ def kaggle_setup(
     )
 
     logger.info("splitting dataset (%.0f/%.0f/%.0f)", *(r * 100 for r in ratios))
-    manifest = split(input_root, seed=seed, ratios={"train": ratios[0], "val": ratios[1], "test": ratios[2]})
+    manifest = split(
+        input_root,
+        seed=seed,
+        ratios={"train": ratios[0], "val": ratios[1], "test": ratios[2]},
+    )
 
     out_dir = working_dir / "splits"
     dataset_yaml = materialize(manifest, out_dir, mode="copy")

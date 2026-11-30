@@ -55,17 +55,24 @@ class Detection:
     def with_track(self, track_id: int) -> Detection:
         """Return a copy with ``track_id`` set."""
         return Detection(
-            x1=self.x1, y1=self.y1, x2=self.x2, y2=self.y2,
-            confidence=self.confidence, class_id=self.class_id,
+            x1=self.x1,
+            y1=self.y1,
+            x2=self.x2,
+            y2=self.y2,
+            confidence=self.confidence,
+            class_id=self.class_id,
             track_id=track_id,
         )
 
     def with_offset(self, dx: float, dy: float) -> Detection:
         """Return a copy translated by ``(dx, dy)``."""
         return Detection(
-            x1=self.x1 + dx, y1=self.y1 + dy,
-            x2=self.x2 + dx, y2=self.y2 + dy,
-            confidence=self.confidence, class_id=self.class_id,
+            x1=self.x1 + dx,
+            y1=self.y1 + dy,
+            x2=self.x2 + dx,
+            y2=self.y2 + dy,
+            confidence=self.confidence,
+            class_id=self.class_id,
             track_id=self.track_id,
         )
 

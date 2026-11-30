@@ -25,7 +25,6 @@ from typing import NamedTuple
 
 import numpy as np
 
-
 # ---------------------------------------------------------------------------
 # Data types
 # ---------------------------------------------------------------------------
@@ -270,7 +269,7 @@ def average_precision(
     recall_thresholds = np.linspace(0.0, 1.0, n_points)
     ap = 0.0
     for thresh in recall_thresholds:
-        p_at_r = [p for p, r in zip(precisions, recalls) if r >= thresh]
+        p_at_r = [p for p, r in zip(precisions, recalls, strict=False) if r >= thresh]
         ap += max(p_at_r) if p_at_r else 0.0
 
     return ap / n_points
