@@ -33,6 +33,12 @@ Thumbs.db
 # Jupyter
 .ipynb_checkpoints/
 
+# Test / lint / type-check caches
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
 # Ultralytics settings (machine-specific)
 settings.yaml
 
@@ -47,7 +53,7 @@ outputs/*.png
 configs/local.yaml
 
 # Training dataset (945 MB — too large for GitHub)
-data/
+/data/
 
 # Training run artifacts — keep only the best model weights
 runs/
