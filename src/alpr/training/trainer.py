@@ -149,27 +149,31 @@ def kaggle_setup(
     Returns:
         Path to the ``dataset.yaml`` ready for :func:`train`.
     """
-    from alpr.data.audit import audit_dataset
+    from alpr.data.audit import audit_records
+    from alpr.data.discovery import discover
     from alpr.data.materialize import materialize
-    from alpr.data.splitting import split
+    from alpr.data.splitting import split_records
 
     input_root = Path(input_root)
     working_dir = Path(working_dir)
 
     logger.info("auditing dataset at %s", input_root)
-    report = audit_dataset(input_root)
+    records, issues = discover(input_root)
+    report = audit_records(input_root, records, issues)
     logger.info(
-        "audit: %d images, %d labelled, %d duplicates",
-        report.total_images,
-        report.labelled,
-        report.duplicate_groups,
+        "audit: %d images, %d labelled, %d groups (%.2fx)",
+        report.image_count,
+        report.label_count,
+        report.group_count,
+        report.duplication_factor,
     )
 
     logger.info("splitting dataset (%.0f/%.0f/%.0f)", *(r * 100 for r in ratios))
-    manifest = split(
-        input_root,
-        seed=seed,
+    manifest = split_records(
+        records,
+        dataset_root=input_root,
         ratios={"train": ratios[0], "val": ratios[1], "test": ratios[2]},
+        seed=seed,
     )
 
     out_dir = working_dir / "splits"
