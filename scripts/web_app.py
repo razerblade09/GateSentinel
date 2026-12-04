@@ -255,10 +255,9 @@ def video_loop(source: str):
                     if plate_model is not None:
                         pad_x = int((x2 - x1) * 0.10)
                         pad_y = int((y2 - y1) * 0.10)
-                        crop = frame[
-                            max(0, y1 - pad_y) : min(h, y2 + pad_y),
-                            max(0, x1 - pad_x) : min(w, x2 + pad_x),
-                        ]
+                        cx1 = max(0, x1 - pad_x)
+                        cy1 = max(0, y1 - pad_y)
+                        crop = frame[cy1 : min(h, y2 + pad_y), cx1 : min(w, x2 + pad_x)]
                         if crop.size > 0:
                             pr = plate_model(crop, conf=0.25, verbose=False)
                             if pr and pr[0].boxes is not None:
@@ -269,10 +268,10 @@ def video_loop(source: str):
                                     v_item["plates"].append(
                                         {
                                             "box": (
-                                                x1 - pad_x + px1,
-                                                y1 - pad_y + py1,
-                                                x1 - pad_x + px2,
-                                                y1 - pad_y + py2,
+                                                cx1 + px1,
+                                                cy1 + py1,
+                                                cx1 + px2,
+                                                cy1 + py2,
                                             ),
                                             "conf": float(pb.conf[0]),
                                             "text": text,

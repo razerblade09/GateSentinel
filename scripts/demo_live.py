@@ -466,9 +466,10 @@ def run(
                             if plate_model is not None:
                                 pad_x = int((x2 - x1) * 0.10)
                                 pad_y = int((y2 - y1) * 0.10)
+                                cx1 = max(0, x1 - pad_x)
+                                cy1 = max(0, y1 - pad_y)
                                 crop = frame[
-                                    max(0, y1 - pad_y) : min(h, y2 + pad_y),
-                                    max(0, x1 - pad_x) : min(w, x2 + pad_x),
+                                    cy1 : min(h, y2 + pad_y), cx1 : min(w, x2 + pad_x)
                                 ]
                                 if crop.size > 0:
                                     pr = plate_model(crop, conf=plate_conf, verbose=False)
@@ -476,10 +477,10 @@ def run(
                                         for pb in pr[0].boxes:
                                             px1, py1, px2, py2 = map(int, pb.xyxy[0])
                                             global_box = (
-                                                x1 - pad_x + px1,
-                                                y1 - pad_y + py1,
-                                                x1 - pad_x + px2,
-                                                y1 - pad_y + py2,
+                                                cx1 + px1,
+                                                cy1 + py1,
+                                                cx1 + px2,
+                                                cy1 + py2,
                                             )
                                             p_text = _match_previous_text(
                                                 global_box, prev_plates
